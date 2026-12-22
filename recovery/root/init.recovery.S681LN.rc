@@ -81,21 +81,9 @@ service vendor.nsproxy /system/bin/sprdstorageproxyd -f ns -d /dev/trusty-ipc-de
 service vendor.prodproxy /system/bin/sprdstorageproxyd -f prodnv -d /dev/trusty-ipc-dev0 -p /mnt/vendor/sprd_ss
     class late_start
     group system
-    oneshot
     disabled
     seclabel u:r:recovery:s0
     setenv LD_LIBRARY_PATH /system/lib64:/system/lib64/hw
-
-service vendor.health-default /system/bin/android.hardware.health-service.example
-    class hal
-    user system
-    group system
-    capabilities WAKE_ALARM
-    file /dev/kmsg w
-    seclabel u:r:recovery:s0
-    setenv LD_LIBRARY_PATH /system/lib64:/system/lib64/hw
-
-
 
 on property:crypto.ready=1
     install_keyring
@@ -106,12 +94,14 @@ on property:crypto.ready=1
 on property:vendor.sprd.tsupplicant.enabled=1
     start vendor.tsupplicant
 
+# Start gatekeeper only after tsupplicant has loaded the TEE TA; a HAL started
+# in on boot registers before the TA exists and never recovers.
+on property:twrp.tsupplicant.ready=1
+    start gatekeeper-1-0
 
 on property:ro.crypto.state=unsupported || property:ro.crypto.state=unencrypted || property:twrp.decrypt.done=true
     stop keymint-2-0
     stop gatekeeper-1-0
 
 on boot
-    start gatekeeper-1-0
     start health-hal-2-1
-    start vendor.health-default
