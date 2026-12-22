@@ -12,7 +12,6 @@ DEVICE_PATH := device/itel/S681LN
 TW_LOAD_VENDOR_MODULES := "focaltech_ft3681.ko adaptive-ts.ko"
 # Load from recovery ramdisk
 TW_LOAD_VENDOR_BOOT_MODULES := true
-BOARD_KERNEL_SEPARATED_DTBO := true
 
 
 # For building with minimal manifest
@@ -24,16 +23,20 @@ AB_OTA_UPDATER := true
 AB_OTA_PARTITIONS += \
     boot \
     dtbo \
+    dtb \
+    init_boot \
+    vendor_boot \
+    hypervsior \
     system \
-    product \
     vendor \
     odm \
-    odm_dlkm \
-    vbmeta \
-    vendor_boot \
     vendor_dlkm \
+    vbmeta \
     vbmeta_system \
-    vbmeta_vendor
+    vbmeta_vendor \
+    vbmeta_odm \
+    vbmeta_product \
+    vbmeta_system_ext
 
 
 #vendor_boot configuration
@@ -109,13 +112,11 @@ BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 
-BOARD_SUPER_PARTITION_SIZE :=9126805504
-BOARD_SUPER_PARTITION_GROUPS := realme_dynamic_partitions
-BOARD_REALME_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext vendor product
-BOARD_REALME_DYNAMIC_PARTITIONS_SIZE :=9122611200
+BOARD_SUPER_PARTITION_SIZE := 6710886400
+BOARD_SUPER_PARTITION_GROUPS := group_unisoc
+BOARD_GROUP_UNISOC_PARTITION_LIST := system vendor odm vendor_dlkm
+BOARD_GROUP_UNISOC_SIZE := 6706692096
 
-TARGET_USERIMAGES_USE_EXT4 := true
-TARGET_USERIMAGES_USE_F2FS := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 
 # DTB and dtb
@@ -152,10 +153,13 @@ BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 
-# Hack: prevent anti rollback
+# KeyMint compares the recovery platform version against the keyblob's
+# upgraded integer tag. The GSI system is Android 17 (170000), while the
+# stock vendor keyblob is already upgraded; use a valid 2-digit-per-component
+# version above Android 17 so Trusty KeyMint does not reject it as a downgrade.
 PLATFORM_SECURITY_PATCH := 2099-12-31
 VENDOR_SECURITY_PATCH := 2099-12-31
-PLATFORM_VERSION := 16.1.0
+PLATFORM_VERSION := 99.87.36
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
 
 

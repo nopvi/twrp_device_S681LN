@@ -49,8 +49,6 @@
 
 on boot
     setprop sys.usb.configfs 1
-    write /sys/block/mmcblk0boot0/force_ro 0
-    write /sys/block/mmcblk0boot1/force_ro 0
 
     chmod 660 /sys/class/power_supply/battery/charger.0/stop_charge
     chmod 660 /sys/class/power_supply/battery/charger.0/jeita_control

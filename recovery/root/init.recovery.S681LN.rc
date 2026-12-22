@@ -1,10 +1,22 @@
-# Recovery init for Nubia V80 Max (Z2577) - ro.hardware=ums9230_6h10
+# Recovery init for itel S23+ (S681LN)
 import /init.recovery.common.rc
+
+# Expose the UFS boot LUNs as by-name/spl_a and by-name/spl_b before TWRP
+# parses its fstab (these links are not created by the bootloader/ueventd).
+service create_splloader_dual_slot_byname_path /system/bin/create_splloader_dual_slot_byname_path.sh
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
 
 # FBE decrypt: prepdecrypt sets crypto.ready; the SPRD boot HAL below provides
 # android.hardware.boot@1.0, which recovery waits on before decrypt
 on fs
     start prepdecrypt
+
+on init
+    start create_splloader_dual_slot_byname_path
 
 service prepdecrypt /system/bin/prepdecrypt.sh
     oneshot

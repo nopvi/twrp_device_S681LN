@@ -1,51 +1,37 @@
 #!/system/bin/sh
+# UFS LUNs 1 and 2 hold the two SPL slots on this platform. The kernel names
+# them sdb/sdc and does not create by-name links for them, so create the
+# by-name/spl_a and by-name/spl_b links from the sysfs topology for TWRP's
+# slotselect handling.
 
-spl_a="0:0:0:1/block"
-spl_b="0:0:0:2/block"
+spl_a_attr="0:0:0:1/block"
+spl_b_attr="0:0:0:2/block"
 
-ln_number=0
-ln_number_max=2
-while [ $ln_number -lt $ln_number_max ] && ([ ! -h /dev/block/by-name/spl_a ] || [ ! -h /dev/block/by-name/spl_b ])
-do
-  ln_number=`expr $ln_number + 1`
-  if [ -e /sys/class/block/sda ]; then
-    sda=`find /sys/devices/platform/soc -name sda`
-    sdb=`find /sys/devices/platform/soc -name sdb`
-    sdc=`find /sys/devices/platform/soc -name sdc`
-
-    res=$(echo $sda | grep "${spl_a}")
-    if [ "$res" != "" ]
-    then
-      ln -s /dev/block/sda /dev/block/by-name/spl_a
+retries=0
+while [ $retries -lt 10 ]; do
+    if [ -d /dev/block/by-name ] && [ -e /sys/class/block/sdb ] && [ -e /sys/class/block/sdc ]; then
+        break
     fi
-    res=$(echo $sdb | grep "${spl_a}")
-    if [ "$res" != "" ]
-    then
-      ln -s /dev/block/sdb /dev/block/by-name/spl_a
-    fi
-    res=$(echo $sdc | grep "${spl_a}")
-    if [ "$res" != "" ]
-    then
-      ln -s /dev/block/sdc /dev/block/by-name/spl_a
-    fi
-
-    res=$(echo $sda | grep "${spl_b}")
-    if [ "$res" != "" ]
-    then
-      ln -s /dev/block/sda /dev/block/by-name/spl_b
-    fi
-    res=$(echo $sdb | grep "${spl_b}")
-    if [ "$res" != "" ]
-    then
-      ln -s /dev/block/sdb /dev/block/by-name/spl_b
-    fi
-    res=$(echo $sdc | grep "${spl_b}")
-    if [ "$res" != "" ]
-    then
-      ln -s /dev/block/sdc /dev/block/by-name/spl_b
-    fi
-  else
-    ln -s /dev/block/mmcblk0boot0 /dev/block/by-name/spl_a
-    ln -s /dev/block/mmcblk0boot1 /dev/block/by-name/spl_b
-  fi
+    sleep 1
+    retries=$((retries + 1))
 done
+
+[ -d /dev/block/by-name ] || exit 1
+
+for dev in sda sdb sdc; do
+    [ -e "/sys/class/block/$dev" ] || continue
+    path=$(find /sys/devices/platform/soc -name "$dev" 2>/dev/null | head -n 1)
+    [ -n "$path" ] || continue
+    case "$path" in
+        *"$spl_a_attr"*)
+            [ -e /dev/block/by-name/spl_a ] || ln -s "/dev/block/$dev" /dev/block/by-name/spl_a
+            ;;
+    esac
+    case "$path" in
+        *"$spl_b_attr"*)
+            [ -e /dev/block/by-name/spl_b ] || ln -s "/dev/block/$dev" /dev/block/by-name/spl_b
+            ;;
+    esac
+done
+
+exit 0
