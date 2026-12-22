@@ -6,6 +6,13 @@
 #
 DEVICE_PATH := device/itel/S681LN
 
+# Upstream TWRP's DRM backend uses atomic commits, which fail with EINVAL on
+# this Unisoc display driver and leave recovery stuck on the splash screen.
+# Replace it with the backend that falls back to drmModeSetCrtc before
+# minuitwrp is compiled.
+TWRP_GRAPHICS_DRM_SRC := $(DEVICE_PATH)/recovery/graphics_drm.cpp
+$(shell if [ -d bootable/recovery/minuitwrp ] && ! cmp -s $(TWRP_GRAPHICS_DRM_SRC) bootable/recovery/minuitwrp/graphics_drm.cpp; then cp -f $(TWRP_GRAPHICS_DRM_SRC) bootable/recovery/minuitwrp/graphics_drm.cpp; fi)
+
 
 
 # Load modules
