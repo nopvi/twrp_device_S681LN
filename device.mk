@@ -16,6 +16,9 @@
 
 LOCAL_PATH := device/itel/S681LN
 
+# OrangeFox settings
+$(call inherit-product, $(LOCAL_PATH)/fox_S681LN.mk)
+
 AB_OTA_POSTINSTALL_CONFIG += \
     RUN_POSTINSTALL_system=true \
     POSTINSTALL_PATH_system=system/bin/otapreopt_script \

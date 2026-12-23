@@ -9,4 +9,6 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/twrp_S681LN.mk
 
 COMMON_LUNCH_CHOICES := \
-    twrp_S681LN-eng
+    twrp_S681LN-eng \
+    twrp_S681LN-userdebug \
+    twrp_S681LN-user

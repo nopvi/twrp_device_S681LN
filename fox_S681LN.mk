@@ -1,0 +1,28 @@
+#
+# OrangeFox Recovery configuration for itel S23+ (S681LN)
+# Target: OrangeFox R12.0 (fox_14.1)
+#
+
+# Screen settings (1080x2400 panel)
+OF_SCREEN_H := 2400
+OF_STATUS_H := 115
+OF_HIDE_NOTCH := 1
+OF_CLOCK_POS := 1
+OF_STATUS_INDENT_LEFT := 56
+OF_STATUS_INDENT_RIGHT := 48
+OF_ALLOW_DISABLE_NAVBAR := 0
+OF_USE_GREEN_LED := 0
+
+# Other settings
+OF_MAINTAINER := nopvi
+OF_QUICK_BACKUP_LIST := /boot;/data;
+OF_NO_TREBLE_COMPATIBILITY_CHECK := 1
+OF_DYNAMIC_FULL_SIZE := 6710886400
+
+# Data formatting
+# /data uses FBE with metadata encryption on f2fs.
+OF_FORCE_DATA_FORMAT_F2FS := 1
+OF_UNBIND_SDCARD_F2FS := 1
+OF_WIPE_METADATA_AFTER_DATAFORMAT := 1
+OF_ENABLE_FS_COMPRESSION := 1
+OF_FORCE_CASEFOLDING := 1
